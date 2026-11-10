@@ -1,3 +1,15 @@
 spring:
   application:
     name: fairsharemon-spring
+
+app:
+  business-zone: Asia/Ho_Chi_Minh
+  allowed-origins: []
+  free-tier:
+    max-members: 25
+    max-open-events: 10
+    max-expenses-per-month: 200
+  bank-callbacks:
+    # api-key is deliberately absent. Outside dev and test it comes from the environment
+    # (APP_BANKCALLBACKS_APIKEY) or a secrets file, and the app refuses to start without it.
+    code-prefix: FSM

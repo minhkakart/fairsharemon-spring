@@ -4,25 +4,23 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
 
-import org.springframework.stereotype.Service;
-
 /**
  * Answers "which day is it?" for the people using the app. It holds no state of its own:
- * the only thing it keeps is the shared, immutable Clock it was given.
+ * the only things it keeps are the shared, immutable Clock and zone it was given.
  */
-@Service
 public class BusinessCalendar {
-
-	private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
 	private final Clock clock;
 
-	public BusinessCalendar(Clock clock) {
+	private final ZoneId zone;
+
+	public BusinessCalendar(Clock clock, ZoneId zone) {
 		this.clock = clock;
+		this.zone = zone;
 	}
 
 	public LocalDate today() {
-		return LocalDate.now(clock.withZone(ZONE));
+		return LocalDate.now(clock.withZone(zone));
 	}
 
 }

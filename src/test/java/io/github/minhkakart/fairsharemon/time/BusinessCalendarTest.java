@@ -3,6 +3,7 @@ package io.github.minhkakart.fairsharemon.time;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 
 import org.junit.jupiter.api.Test;
@@ -12,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class BusinessCalendarTest {
 
 	private static BusinessCalendar at(String instant) {
-		return new BusinessCalendar(Clock.fixed(Instant.parse(instant), ZoneOffset.UTC));
+		return new BusinessCalendar(Clock.fixed(Instant.parse(instant), ZoneOffset.UTC), ZoneId.of("Asia/Ho_Chi_Minh"));
 	}
 
 	@Test

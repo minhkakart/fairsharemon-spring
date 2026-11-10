@@ -1,0 +1,3 @@
+app:
+  bank-callbacks:
+    api-key: test-only-key

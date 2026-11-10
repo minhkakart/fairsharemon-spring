@@ -1,0 +1,9 @@
+app:
+  allowed-origins:
+    - http://localhost:5173
+  bank-callbacks:
+    api-key: dev-only-key
+
+logging:
+  level:
+    io.github.minhkakart: DEBUG
