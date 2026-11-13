@@ -3,6 +3,7 @@ package io.github.minhkakart.fairsharemon.member;
 import java.net.URI;
 import java.util.List;
 
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -37,13 +38,13 @@ public class MemberController {
 	}
 
 	@PostMapping
-	public ResponseEntity<MemberResponse> create(@RequestBody CreateMemberRequest request) {
+	public ResponseEntity<MemberResponse> create(@Valid @RequestBody CreateMemberRequest request) {
 		MemberResponse created = MemberResponse.from(members.create(request.name()));
 		return ResponseEntity.created(URI.create("/api/v1/members/" + created.uuid())).body(created);
 	}
 
 	@PutMapping("/{uuid}")
-	public ResponseEntity<MemberResponse> rename(@PathVariable String uuid, @RequestBody UpdateMemberRequest request) {
+	public ResponseEntity<MemberResponse> rename(@PathVariable String uuid, @Valid @RequestBody UpdateMemberRequest request) {
 		return ResponseEntity.of(members.rename(uuid, request.name()).map(MemberResponse::from));
 	}
 

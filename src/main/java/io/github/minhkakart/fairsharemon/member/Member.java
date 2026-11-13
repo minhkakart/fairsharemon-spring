@@ -13,6 +13,8 @@ public record Member(
 		boolean deleted,
 		Instant createdAt) {
 
+	public static final int NAME_MAX_LENGTH = 100;
+
 	public Member withName(String newName) {
 		return new Member(uuid, newName, ownerRepresentative, deleted, createdAt);
 	}

@@ -1,4 +1,7 @@
 package io.github.minhkakart.fairsharemon.member;
 
-public record UpdateMemberRequest(String name) {
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record UpdateMemberRequest(@NotBlank @Size(max = Member.NAME_MAX_LENGTH) String name) {
 }

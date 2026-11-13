@@ -15,6 +15,14 @@ public record Money(BigDecimal amount) {
         amount = amount.setScale(0, RoundingMode.UNNECESSARY);
     }
 
+    /**
+     * True exactly when {@code new Money(amount)} would succeed: not null, not negative, and no
+     * fraction of a dong once trailing zeros are dropped (so 50000.00 is fine, 50000.5 is not).
+     */
+    public static boolean isValidAmount(BigDecimal amount) {
+        return amount != null && amount.signum() >= 0 && amount.stripTrailingZeros().scale() <= 0;
+    }
+
     public static Money of(long dong) {
         return new Money(BigDecimal.valueOf(dong));
     }

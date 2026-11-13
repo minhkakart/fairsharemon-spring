@@ -41,7 +41,7 @@ public class MemberService {
 		return get(uuid).map(member -> repository.save(member.withName(clean(newName))));
 	}
 
-	// Real validation comes in lesson 07; until then, just don't store surrounding spaces.
+	// The request is already validated (not blank, at most 100 characters); just drop surrounding spaces.
 	private static String clean(String name) {
 		return Objects.requireNonNullElse(name, "").strip();
 	}
