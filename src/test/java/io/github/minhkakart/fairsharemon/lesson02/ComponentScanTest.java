@@ -27,7 +27,7 @@ class ComponentScanTest {
 	void controllerUnderTheScanRootIsFound() {
 		assertThat(mvc.get().uri("/api/v1/health"))
 				.hasStatusOk()
-				.bodyJson().extractingPath("$.status").isEqualTo("UP");
+				.bodyJson().extractingPath("$.data.status").isEqualTo("UP");
 	}
 
 	@Test

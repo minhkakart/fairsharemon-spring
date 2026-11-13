@@ -31,10 +31,10 @@ public class MemberController {
 		return members.list(includeDeleted).stream().map(MemberResponse::from).toList();
 	}
 
-	// ResponseEntity.of turns an empty Optional into 404. Returning null would be 200 with no body.
+	// An unknown uuid throws in the service; ApiExceptionHandler answers 404 with code 3000.
 	@GetMapping("/{uuid}")
-	public ResponseEntity<MemberResponse> get(@PathVariable String uuid) {
-		return ResponseEntity.of(members.get(uuid).map(MemberResponse::from));
+	public MemberResponse get(@PathVariable String uuid) {
+		return MemberResponse.from(members.get(uuid));
 	}
 
 	@PostMapping
@@ -44,8 +44,8 @@ public class MemberController {
 	}
 
 	@PutMapping("/{uuid}")
-	public ResponseEntity<MemberResponse> rename(@PathVariable String uuid, @Valid @RequestBody UpdateMemberRequest request) {
-		return ResponseEntity.of(members.rename(uuid, request.name()).map(MemberResponse::from));
+	public MemberResponse rename(@PathVariable String uuid, @Valid @RequestBody UpdateMemberRequest request) {
+		return MemberResponse.from(members.rename(uuid, request.name()));
 	}
 
 }

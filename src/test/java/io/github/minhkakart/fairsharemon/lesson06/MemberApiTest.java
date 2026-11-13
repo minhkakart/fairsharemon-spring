@@ -40,10 +40,10 @@ class MemberApiTest {
 		assertThat(result).hasStatus(HttpStatus.CREATED);
 		assertThat(result).headers().hasHeaderSatisfying("Location",
 				values -> assertThat(values.getFirst()).startsWith("/api/v1/members/"));
-		assertThat(result).bodyJson().extractingPath("$.name").isEqualTo("Lan");
-		assertThat(result).bodyJson().extractingPath("$.isOwnerRepresentative").isEqualTo(false);
-		assertThat(result).bodyJson().extractingPath("$.isDeleted").isEqualTo(false);
-		assertThat(result).bodyJson().extractingPath("$.createdAt").asString().endsWith("Z");
+		assertThat(result).bodyJson().extractingPath("$.data.name").isEqualTo("Lan");
+		assertThat(result).bodyJson().extractingPath("$.data.isOwnerRepresentative").isEqualTo(false);
+		assertThat(result).bodyJson().extractingPath("$.data.isDeleted").isEqualTo(false);
+		assertThat(result).bodyJson().extractingPath("$.data.createdAt").asString().endsWith("Z");
 	}
 
 	@Test
@@ -52,15 +52,16 @@ class MemberApiTest {
 
 		assertThat(mvc.get().uri("/api/v1/members/{uuid}", uuid))
 				.hasStatusOk()
-				.bodyJson().extractingPath("$.uuid").isEqualTo(uuid);
+				.bodyJson().extractingPath("$.data.uuid").isEqualTo(uuid);
 	}
 
 	@Test
-	void anUnknownMemberIs404WithNoBody() {
+	void anUnknownMemberIs404() {
 		MvcTestResult result = mvc.get().uri("/api/v1/members/{uuid}", "no-such-member").exchange();
 
+		// Since lesson 08 the 404 carries an error envelope (code 3000); see EnvelopeTest.
 		assertThat(result).hasStatus(HttpStatus.NOT_FOUND);
-		assertThat(result).body().isEmpty();
+		assertThat(result).bodyJson().extractingPath("$.error.code").isEqualTo(3000);
 	}
 
 	@Test
@@ -71,10 +72,10 @@ class MemberApiTest {
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("{\"name\":\"Minh N.\"}"))
 				.hasStatusOk()
-				.bodyJson().extractingPath("$.name").isEqualTo("Minh N.");
+				.bodyJson().extractingPath("$.data.name").isEqualTo("Minh N.");
 
 		assertThat(mvc.get().uri("/api/v1/members/{uuid}", uuid))
-				.bodyJson().extractingPath("$.name").isEqualTo("Minh N.");
+				.bodyJson().extractingPath("$.data.name").isEqualTo("Minh N.");
 	}
 
 	@Test
@@ -91,7 +92,7 @@ class MemberApiTest {
 
 		assertThat(mvc.get().uri("/api/v1/members"))
 				.hasStatusOk()
-				.bodyJson().extractingPath("$[*].name").asArray().contains("Anh");
+				.bodyJson().extractingPath("$.data[*].name").asArray().contains("Anh");
 	}
 
 	@Test
