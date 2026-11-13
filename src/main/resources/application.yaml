@@ -2,6 +2,9 @@ spring:
   application:
     name: fairsharemon-spring
 
+springdoc:
+  default-produces-media-type: application/json
+
 app:
   business-zone: Asia/Ho_Chi_Minh
   allowed-origins: []

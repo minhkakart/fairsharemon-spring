@@ -3,6 +3,7 @@ package io.github.minhkakart.fairsharemon.member;
 import java.net.URI;
 import java.util.List;
 
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/members")
+@RequestMapping("/api/v{version}/members")
 public class MemberController {
 
 	private final MemberService members;
@@ -37,7 +38,9 @@ public class MemberController {
 		return MemberResponse.from(members.get(uuid));
 	}
 
+	// springdoc can't see the 201 inside ResponseEntity.created(...), so it is declared here.
 	@PostMapping
+	@ApiResponse(responseCode = "201", description = "Created; Location points to the new member")
 	public ResponseEntity<MemberResponse> create(@Valid @RequestBody CreateMemberRequest request) {
 		MemberResponse created = MemberResponse.from(members.create(request.name()));
 		return ResponseEntity.created(URI.create("/api/v1/members/" + created.uuid())).body(created);
