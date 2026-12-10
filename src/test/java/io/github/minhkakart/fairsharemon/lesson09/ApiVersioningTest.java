@@ -1,11 +1,10 @@
 package io.github.minhkakart.fairsharemon.lesson09;
 
+import io.github.minhkakart.fairsharemon.testsupport.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.web.accept.InvalidApiVersionException;
@@ -13,9 +12,8 @@ import org.springframework.web.accept.InvalidApiVersionException;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** spring.mvc.apiversion.use.path-segment=1 with only version 1 supported. */
-@SpringBootTest
+@IntegrationTest
 @AutoConfigureMockMvc
-@ActiveProfiles("test")
 class ApiVersioningTest {
 
 	@Autowired

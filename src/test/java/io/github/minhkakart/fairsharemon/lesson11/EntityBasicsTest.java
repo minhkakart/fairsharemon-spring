@@ -9,25 +9,23 @@ import java.util.UUID;
 import io.github.minhkakart.fairsharemon.member.Member;
 import io.github.minhkakart.fairsharemon.member.MemberRepository;
 import io.github.minhkakart.fairsharemon.member.MemberService;
+import io.github.minhkakart.fairsharemon.testsupport.IntegrationTest;
 import io.github.minhkakart.fairsharemon.user.CurrentUser;
 import io.github.minhkakart.fairsharemon.user.User;
 import io.github.minhkakart.fairsharemon.user.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** The uuid Hibernate generates, the derived queries, and members of another ledger. */
-@SpringBootTest
+@IntegrationTest
 @AutoConfigureMockMvc
-@ActiveProfiles("test")
 class EntityBasicsTest {
 
 	@Autowired

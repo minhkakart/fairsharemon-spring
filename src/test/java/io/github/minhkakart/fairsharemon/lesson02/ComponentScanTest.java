@@ -2,18 +2,16 @@ package io.github.minhkakart.fairsharemon.lesson02;
 
 import io.github.minhkakart.elsewhere.StrayController;
 import io.github.minhkakart.fairsharemon.health.HealthController;
+import io.github.minhkakart.fairsharemon.testsupport.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.ApplicationContext;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest
-@ActiveProfiles("test")
+@IntegrationTest
 @AutoConfigureMockMvc
 class ComponentScanTest {
 

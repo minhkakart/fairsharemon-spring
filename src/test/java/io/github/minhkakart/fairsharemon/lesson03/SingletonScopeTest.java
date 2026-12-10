@@ -2,11 +2,10 @@ package io.github.minhkakart.fairsharemon.lesson03;
 
 import java.time.Clock;
 
+import io.github.minhkakart.fairsharemon.testsupport.IntegrationTest;
 import io.github.minhkakart.fairsharemon.time.BusinessCalendar;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
@@ -14,8 +13,7 @@ import org.springframework.context.annotation.Scope;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest
-@ActiveProfiles("test")
+@IntegrationTest
 class SingletonScopeTest {
 
 	/** A service written the way a plain Java class would be: it remembers the current payer in a field. */

@@ -4,17 +4,16 @@ import java.math.BigDecimal;
 
 import io.github.minhkakart.fairsharemon.expense.VndAmount;
 import io.github.minhkakart.fairsharemon.money.Money;
+import io.github.minhkakart.fairsharemon.testsupport.IntegrationTest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -28,9 +27,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * The same bad amount, sent to a request that holds Money and to one that holds a BigDecimal with
  * constraints. Both answer 400, but only one of them knows which field was wrong.
  */
-@SpringBootTest
+@IntegrationTest
 @AutoConfigureMockMvc
-@ActiveProfiles("test")
 @Import(WhereTheAmountFailsTest.ShareController.class)
 class WhereTheAmountFailsTest {
 

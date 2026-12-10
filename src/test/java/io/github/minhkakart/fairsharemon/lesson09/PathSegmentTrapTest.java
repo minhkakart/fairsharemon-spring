@@ -1,13 +1,12 @@
 package io.github.minhkakart.fairsharemon.lesson09;
 
+import io.github.minhkakart.fairsharemon.testsupport.IntegrationTest;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.web.accept.InvalidApiVersionException;
@@ -30,9 +29,8 @@ class PathSegmentTrapTest {
 	}
 
 	@Nested
-	@SpringBootTest(properties = "spring.mvc.apiversion.use.path-segment=1")
+	@IntegrationTest(properties = "spring.mvc.apiversion.use.path-segment=1")
 	@AutoConfigureMockMvc
-	@ActiveProfiles("test")
 	@Import(OutsideApiController.class)
 	class WithThePropertyOnly {
 
@@ -52,9 +50,8 @@ class PathSegmentTrapTest {
 	}
 
 	@Nested
-	@SpringBootTest
+	@IntegrationTest
 	@AutoConfigureMockMvc
-	@ActiveProfiles("test")
 	@Import(OutsideApiController.class)
 	class WithThePredicate {
 

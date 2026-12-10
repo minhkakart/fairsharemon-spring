@@ -6,6 +6,7 @@ import java.util.List;
 import io.github.minhkakart.fairsharemon.member.Member;
 import io.github.minhkakart.fairsharemon.member.MemberRepository;
 import io.github.minhkakart.fairsharemon.member.MemberService;
+import io.github.minhkakart.fairsharemon.testsupport.IntegrationTest;
 import io.github.minhkakart.fairsharemon.user.CurrentUser;
 import jakarta.persistence.EntityManagerFactory;
 import org.hibernate.SessionFactory;
@@ -14,9 +15,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -27,8 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * transaction), reads the row back with plain JDBC, and counts the UPDATE statements Hibernate
  * sent. The rows it creates are deleted afterwards.
  */
-@SpringBootTest(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
-@ActiveProfiles("test")
+@IntegrationTest(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
 class DirtyCheckingTest {
 
 	@Autowired

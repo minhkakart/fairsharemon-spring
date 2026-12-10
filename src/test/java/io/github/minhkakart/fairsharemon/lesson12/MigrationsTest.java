@@ -5,6 +5,7 @@ import java.nio.file.Path;
 
 import javax.sql.DataSource;
 
+import io.github.minhkakart.fairsharemon.testsupport.IntegrationTest;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.MigrationInfo;
 import org.flywaydb.core.api.exception.FlywayValidateException;
@@ -12,16 +13,13 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.ActiveProfiles;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 /** What Flyway did at startup, and what it does when an applied script is edited. */
-@SpringBootTest
-@ActiveProfiles("test")
+@IntegrationTest
 class MigrationsTest {
 
 	@Autowired

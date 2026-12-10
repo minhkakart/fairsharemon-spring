@@ -1,14 +1,13 @@
 package io.github.minhkakart.fairsharemon.lesson12;
 
+import io.github.minhkakart.fairsharemon.testsupport.IntegrationTest;
 import io.github.minhkakart.fairsharemon.user.CurrentUser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -18,8 +17,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
  * The rules the migrations put in the database itself, tested with plain SQL so that no Java code
  * can help. Each test runs in a transaction that is rolled back.
  */
-@SpringBootTest
-@ActiveProfiles("test")
+@IntegrationTest
 @Transactional
 class SchemaRulesTest {
 

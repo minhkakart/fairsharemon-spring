@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import io.github.minhkakart.elsewhere.lesson12.Notes.RenamedNote;
 import io.github.minhkakart.elsewhere.lesson12.Notes.ShorterNote;
 import io.github.minhkakart.elsewhere.lesson12.Notes.WiderNote;
+import io.github.minhkakart.fairsharemon.testsupport.IntegrationTest;
 import jakarta.persistence.EntityManagerFactory;
 import org.hibernate.jpa.HibernatePersistenceConfiguration;
 import org.hibernate.tool.schema.Action;
@@ -13,10 +14,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.core.env.Environment;
+import org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.ActiveProfiles;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatException;
@@ -27,17 +26,17 @@ import static org.assertj.core.api.Assertions.assertThatException;
  * December". Each test starts Hibernate with a changed entity and the UPDATE action, then looks
  * at the real table.
  */
-@SpringBootTest
-@ActiveProfiles("test")
+@IntegrationTest
 class DdlAutoUpdateTest {
 
-	private static final String WITHOUT_STRICT_MODE = "?sessionVariables=sql_mode=NO_ENGINE_SUBSTITUTION";
+	private static final String WITHOUT_STRICT_MODE = "sessionVariables=sql_mode=NO_ENGINE_SUBSTITUTION";
 
 	@Autowired
 	JdbcTemplate jdbc;
 
+	// Where the application's own DataSource connects: the properties, or since lesson 13 the container.
 	@Autowired
-	Environment env;
+	JdbcConnectionDetails database;
 
 	@BeforeEach
 	void createVersion1() {
@@ -51,12 +50,15 @@ class DdlAutoUpdateTest {
 		jdbc.execute("DROP TABLE IF EXISTS lesson12_notes");
 	}
 
-	private EntityManagerFactory startHibernateWithUpdate(Class<?> entity, String urlSuffix) {
+	private EntityManagerFactory startHibernateWithUpdate(Class<?> entity, String urlParameter) {
+		String url = database.getJdbcUrl();
+		if (!urlParameter.isEmpty()) {
+			url += (url.contains("?") ? "&" : "?") + urlParameter;
+		}
 		return new HibernatePersistenceConfiguration("lesson12")
 				.managedClass(entity)
-				.jdbcUrl(env.getRequiredProperty("spring.datasource.url") + urlSuffix)
-				.jdbcCredentials(env.getRequiredProperty("spring.datasource.username"),
-						env.getRequiredProperty("spring.datasource.password"))
+				.jdbcUrl(url)
+				.jdbcCredentials(database.getUsername(), database.getPassword())
 				.schemaToolingAction(Action.UPDATE)
 				.createEntityManagerFactory();
 	}

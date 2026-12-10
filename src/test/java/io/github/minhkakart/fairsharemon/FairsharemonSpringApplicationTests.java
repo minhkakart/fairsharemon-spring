@@ -1,11 +1,9 @@
 package io.github.minhkakart.fairsharemon;
 
+import io.github.minhkakart.fairsharemon.testsupport.IntegrationTest;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
 
-@SpringBootTest
-@ActiveProfiles("test")
+@IntegrationTest
 class FairsharemonSpringApplicationTests {
 
 	@Test

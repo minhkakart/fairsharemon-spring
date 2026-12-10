@@ -1,16 +1,14 @@
 package io.github.minhkakart.fairsharemon.json;
 
 import io.github.minhkakart.fairsharemon.money.Money;
+import io.github.minhkakart.fairsharemon.testsupport.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
 import tools.jackson.databind.json.JsonMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest
-@ActiveProfiles("test")
+@IntegrationTest
 class MoneyJsonModuleTest {
 
 	record Line(String note, Money price) {

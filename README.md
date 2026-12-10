@@ -35,31 +35,38 @@ This repository is the app's backend, and it doubles as a learning log. I'm lear
 
 ## Stack
 
-Java 25 · Spring Boot 4 · Maven · Spring Data JPA with MariaDB. More pieces come in as the lessons reach them: Flyway, Spring Security, Redis, Testcontainers, Docker.
+Java 25 · Spring Boot 4 · Maven · Spring Data JPA with MariaDB · Flyway · Testcontainers. More pieces come in as the lessons reach them: Spring Security, Redis, Docker.
 
-## Running locally
+## Running the tests
 
-You need JDK 25 and, from lesson 11 on, a MariaDB server (11.x) on `localhost:3306`.
+You need JDK 25 and a running Docker. The tests start their own MariaDB 11.7 in a container (Testcontainers), so there is nothing to install or configure:
 
-1. Create two databases and a user for them:
+```sh
+./mvnw test
+```
+
+Testcontainers finds Docker through the usual socket. On Windows with Docker Engine inside WSL (no Docker Desktop), run the tests from a WSL terminal with a Linux JDK 25; the Windows JVM can't reach the WSL socket.
+
+## Running the app locally
+
+The app itself needs a MariaDB server (11.x) on `localhost:3306`.
+
+1. Create a database and a user:
    ```sql
    CREATE DATABASE fairsharemon_spring CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   CREATE DATABASE fairsharemon_spring_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    CREATE USER 'fsm_spring'@'localhost' IDENTIFIED BY 'choose-a-password';
    GRANT ALL PRIVILEGES ON fairsharemon_spring.* TO 'fsm_spring'@'localhost';
-   GRANT ALL PRIVILEGES ON fairsharemon_spring_test.* TO 'fsm_spring'@'localhost';
    ```
-2. Put the credentials in `config/application-dev.yaml` and `config/application-test.yaml`. Spring Boot reads `./config/` from the working directory, and git ignores it:
+2. Put the credentials in `config/application-dev.yaml`. Spring Boot reads `./config/` from the working directory, and git ignores it:
    ```yaml
    spring:
      datasource:
        username: fsm_spring
        password: choose-a-password
    ```
-3. Run:
+3. Start it. Flyway creates the tables on the first start:
    ```sh
-   ./mvnw test                                                  # run the tests
-   ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev        # start the app
+   ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
    ```
 
 On Windows, use `mvnw.cmd` instead of `./mvnw`.
