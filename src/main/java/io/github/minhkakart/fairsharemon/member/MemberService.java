@@ -3,45 +3,60 @@ package io.github.minhkakart.fairsharemon.member;
 import java.time.Clock;
 import java.util.List;
 import java.util.Objects;
-import java.util.UUID;
 
 import io.github.minhkakart.fairsharemon.api.AppException;
 import io.github.minhkakart.fairsharemon.api.ErrorCode;
+import io.github.minhkakart.fairsharemon.user.CurrentUser;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
- * List, read, add and rename members. A uuid that matches nothing is MEMBER_NOT_FOUND (404), the
- * same answer a member of another ledger will get once there are users.
+ * List, read, add and rename the current user's members. A uuid that matches nothing, or matches a
+ * member of another ledger, is MEMBER_NOT_FOUND (404).
  */
 @Service
 public class MemberService {
 
-	private final InMemoryMemberRepository repository;
+	private final MemberRepository repository;
+
+	private final CurrentUser currentUser;
 
 	private final Clock clock;
 
-	public MemberService(InMemoryMemberRepository repository, Clock clock) {
+	public MemberService(MemberRepository repository, CurrentUser currentUser, Clock clock) {
 		this.repository = repository;
+		this.currentUser = currentUser;
 		this.clock = clock;
 	}
 
 	public List<Member> list(boolean includeDeleted) {
-		return repository.findAll(includeDeleted);
+		long userId = currentUser.id();
+		return includeDeleted
+				? repository.findByUserIdOrderByOwnerRepresentativeDescNameAsc(userId)
+				: repository.findByUserIdAndDeletedFalseOrderByOwnerRepresentativeDescNameAsc(userId);
 	}
 
 	public Member get(String uuid) {
-		return repository.findByUuid(uuid)
-				.filter(member -> !member.deleted())
+		return repository.findByUuidAndUserId(uuid, currentUser.id())
+				.filter(member -> !member.isDeleted())
 				.orElseThrow(() -> new AppException(ErrorCode.MEMBER_NOT_FOUND));
 	}
 
+	@Transactional
 	public Member create(String name) {
-		Member member = new Member(UUID.randomUUID().toString(), clean(name), false, false, clock.instant());
-		return repository.save(member);
+		return repository.save(new Member(currentUser.id(), clean(name), false, clock.instant()));
 	}
 
+	/**
+	 * No save() here. get() loads the member into this transaction's persistence context, and at
+	 * commit Hibernate writes whatever changed. Without @Transactional the entity would be detached
+	 * as soon as get() returned, and the new name would never reach the database.
+	 */
+	@Transactional
 	public Member rename(String uuid, String newName) {
-		return repository.save(get(uuid).withName(clean(newName)));
+		Member member = get(uuid);
+		member.rename(clean(newName));
+		return member;
 	}
 
 	// The request is already validated (not blank, at most 100 characters); just drop surrounding spaces.

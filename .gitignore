@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Local config with real credentials (Spring Boot reads ./config/ automatically) ###
+/config/

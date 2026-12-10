@@ -11,8 +11,8 @@ public record MemberResponse(
 		Instant createdAt) {
 
 	public static MemberResponse from(Member member) {
-		return new MemberResponse(member.uuid(), member.name(), member.ownerRepresentative(), member.deleted(),
-				member.createdAt());
+		return new MemberResponse(member.getUuid(), member.getName(), member.isOwnerRepresentative(),
+				member.isDeleted(), member.getCreatedAt());
 	}
 
 }

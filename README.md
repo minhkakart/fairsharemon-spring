@@ -35,16 +35,32 @@ This repository is the app's backend, and it doubles as a learning log. I'm lear
 
 ## Stack
 
-Java 25 · Spring Boot 4 · Maven. More pieces come in as the lessons reach them: Spring Data JPA with MariaDB, Flyway, Spring Security, Redis, Testcontainers, Docker.
+Java 25 · Spring Boot 4 · Maven · Spring Data JPA with MariaDB. More pieces come in as the lessons reach them: Flyway, Spring Security, Redis, Testcontainers, Docker.
 
 ## Running locally
 
-You need JDK 25.
+You need JDK 25 and, from lesson 11 on, a MariaDB server (11.x) on `localhost:3306`.
 
-```sh
-./mvnw test              # run the tests
-./mvnw spring-boot:run   # start the app
-```
+1. Create two databases and a user for them:
+   ```sql
+   CREATE DATABASE fairsharemon_spring CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE DATABASE fairsharemon_spring_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE USER 'fsm_spring'@'localhost' IDENTIFIED BY 'choose-a-password';
+   GRANT ALL PRIVILEGES ON fairsharemon_spring.* TO 'fsm_spring'@'localhost';
+   GRANT ALL PRIVILEGES ON fairsharemon_spring_test.* TO 'fsm_spring'@'localhost';
+   ```
+2. Put the credentials in `config/application-dev.yaml` and `config/application-test.yaml`. Spring Boot reads `./config/` from the working directory, and git ignores it:
+   ```yaml
+   spring:
+     datasource:
+       username: fsm_spring
+       password: choose-a-password
+   ```
+3. Run:
+   ```sh
+   ./mvnw test                                                  # run the tests
+   ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev        # start the app
+   ```
 
 On Windows, use `mvnw.cmd` instead of `./mvnw`.
 

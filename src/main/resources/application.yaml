@@ -1,6 +1,26 @@
 spring:
   application:
     name: fairsharemon-spring
+  # The username and password are never in a committed file. Locally they come from
+  # ./config/application-<profile>.yaml (ignored by git), in production from
+  # SPRING_DATASOURCE_USERNAME and SPRING_DATASOURCE_PASSWORD.
+  datasource:
+    url: jdbc:mariadb://localhost:3306/fairsharemon_spring
+  sql:
+    init:
+      # schema.sql and data.sql run on every start, also against a real database. Lesson 12
+      # replaces them with Flyway.
+      mode: always
+  jpa:
+    hibernate:
+      # Hibernate never changes the schema. It only checks, at startup, that every entity matches
+      # a table and every field a column, and refuses to start if not.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        # Instant values are written and read as UTC, whatever the JVM or server time zone is.
+        jdbc:
+          time_zone: UTC
 
 springdoc:
   default-produces-media-type: application/json

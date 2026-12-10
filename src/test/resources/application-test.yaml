@@ -1,3 +1,9 @@
 app:
   bank-callbacks:
     api-key: test-only-key
+
+spring:
+  # A database of its own, so tests never touch the dev data. The credentials come from
+  # ./config/application-test.yaml, which git ignores.
+  datasource:
+    url: jdbc:mariadb://localhost:3306/fairsharemon_spring_test

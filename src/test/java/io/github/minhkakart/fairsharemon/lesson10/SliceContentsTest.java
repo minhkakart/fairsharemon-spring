@@ -7,7 +7,7 @@ import io.github.minhkakart.fairsharemon.api.ApiResponseWrapper;
 import io.github.minhkakart.fairsharemon.config.ApiVersionConfig;
 import io.github.minhkakart.fairsharemon.health.HealthController;
 import io.github.minhkakart.fairsharemon.json.MoneyJsonModule;
-import io.github.minhkakart.fairsharemon.member.InMemoryMemberRepository;
+import io.github.minhkakart.fairsharemon.member.MemberRepository;
 import io.github.minhkakart.fairsharemon.member.MemberController;
 import io.github.minhkakart.fairsharemon.member.MemberService;
 import org.junit.jupiter.api.Test;
@@ -41,7 +41,7 @@ class SliceContentsTest {
 	@Test
 	void theRestIsNot() {
 		assertThat(context.getBeansOfType(HealthController.class)).isEmpty(); // not the controller under test
-		assertThat(context.getBeansOfType(InMemoryMemberRepository.class)).isEmpty();
+		assertThat(context.getBeansOfType(MemberRepository.class)).isEmpty();
 		assertThat(context.getBeansOfType(Clock.class)).isEmpty();
 	}
 
