@@ -7,6 +7,7 @@ import io.github.minhkakart.fairsharemon.expense.ExpenseSummaryResponse;
 import io.github.minhkakart.fairsharemon.member.MemberRepository;
 import io.github.minhkakart.fairsharemon.tag.TagRepository;
 import io.github.minhkakart.fairsharemon.testsupport.IntegrationTest;
+import io.github.minhkakart.fairsharemon.testsupport.Ledger;
 import io.github.minhkakart.fairsharemon.user.CurrentUser;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;

@@ -19,7 +19,17 @@ public enum ErrorCode {
 	MEMBER_NOT_FOUND(3000, HttpStatus.NOT_FOUND, "Member not found."),
 
 	// 6xxx: expenses
-	EXPENSE_NOT_FOUND(6000, HttpStatus.NOT_FOUND, "Expense not found.");
+	EXPENSE_NOT_FOUND(6000, HttpStatus.NOT_FOUND, "Expense not found."),
+	EXPENSE_PAYER_INVALID(6001, HttpStatus.BAD_REQUEST, "The payer is not an active member of this ledger."),
+	EXPENSE_CATEGORY_INVALID(6002, HttpStatus.BAD_REQUEST, "The category is not an active category of this ledger."),
+	EXPENSE_TAG_INVALID(6003, HttpStatus.BAD_REQUEST, "A tag is not an active tag of this ledger."),
+
+	// 7xxx: shares
+	SHARE_NOT_FOUND(7000, HttpStatus.NOT_FOUND, "Share not found."),
+	SHARE_MEMBER_INVALID(7001, HttpStatus.BAD_REQUEST, "The member is not an active member of this ledger."),
+	OWNER_REPRESENTATIVE_SHARE_NOT_DELETABLE(7002, HttpStatus.BAD_REQUEST,
+			"The ledger owner's share is part of every expense and can't be removed."),
+	DUPLICATE_SHARE_MEMBER(7003, HttpStatus.BAD_REQUEST, "This member already has a share in this expense.");
 
 	private final int code;
 

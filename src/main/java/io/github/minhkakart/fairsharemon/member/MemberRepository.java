@@ -19,4 +19,9 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
 
 	List<Member> findByUserIdAndDeletedFalseOrderByOwnerRepresentativeDescNameAsc(Long userId);
 
+	// What an expense or a share may point at: a member of this ledger that is not deleted.
+	Optional<Member> findByUuidAndUserIdAndDeletedFalse(String uuid, Long userId);
+
+	Optional<Member> findByUserIdAndOwnerRepresentativeTrue(Long userId);
+
 }

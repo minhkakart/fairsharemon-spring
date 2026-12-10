@@ -6,6 +6,7 @@ import io.github.minhkakart.fairsharemon.expense.ExpenseRepository;
 import io.github.minhkakart.fairsharemon.member.MemberRepository;
 import io.github.minhkakart.fairsharemon.tag.TagRepository;
 import io.github.minhkakart.fairsharemon.testsupport.IntegrationTest;
+import io.github.minhkakart.fairsharemon.testsupport.Ledger;
 import io.github.minhkakart.fairsharemon.user.CurrentUser;
 import org.hibernate.LazyInitializationException;
 import org.hibernate.proxy.HibernateProxy;

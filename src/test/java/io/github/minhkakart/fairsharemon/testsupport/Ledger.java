@@ -1,4 +1,4 @@
-package io.github.minhkakart.fairsharemon.lesson14;
+package io.github.minhkakart.fairsharemon.testsupport;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -19,25 +19,25 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * Test data for one ledger: four members, two categories, three tags, and any number of expenses
  * with three shares and two tags each. Payers and categories repeat, as in a real ledger.
  */
-final class Ledger {
+public final class Ledger {
 
-	static final Instant T0 = Instant.parse("2026-12-01T05:00:00Z");
+	public static final Instant T0 = Instant.parse("2026-12-01T05:00:00Z");
 
-	final long userId;
+	public final long userId;
 
-	final List<Member> members = new ArrayList<>();
+	public final List<Member> members = new ArrayList<>();
 
-	final List<Category> categories = new ArrayList<>();
+	public final List<Category> categories = new ArrayList<>();
 
-	final List<Tag> tags = new ArrayList<>();
+	public final List<Tag> tags = new ArrayList<>();
 
-	final List<Expense> expenses = new ArrayList<>();
+	public final List<Expense> expenses = new ArrayList<>();
 
 	private final MemberRepository memberRepository;
 
 	private final ExpenseRepository expenseRepository;
 
-	Ledger(long userId, MemberRepository members, CategoryRepository categories, TagRepository tags,
+	public Ledger(long userId, MemberRepository members, CategoryRepository categories, TagRepository tags,
 			ExpenseRepository expenses) {
 		this.userId = userId;
 		this.memberRepository = members;
@@ -54,7 +54,7 @@ final class Ledger {
 	}
 
 	/** Adds n expenses, one hour apart, the newest last. */
-	Ledger withExpenses(int n) {
+	public Ledger withExpenses(int n) {
 		for (int i = 0; i < n; i++) {
 			Member payer = members.get(i % members.size());
 			Expense expense = new Expense(userId, "Expense " + i, T0.plusSeconds(3600L * i), payer,
@@ -70,14 +70,14 @@ final class Ledger {
 	}
 
 	/** For tests that commit: removes everything this ledger created. */
-	void delete(JdbcTemplate jdbc) {
+	public void delete(JdbcTemplate jdbc) {
 		expenses.forEach(e -> jdbc.update("DELETE FROM expenses WHERE id = ?", e.getId())); // shares, expense_tags cascade
 		tags.forEach(t -> jdbc.update("DELETE FROM tags WHERE id = ?", t.getId()));
 		categories.forEach(c -> jdbc.update("DELETE FROM categories WHERE id = ?", c.getId()));
 		members.forEach(m -> jdbc.update("DELETE FROM members WHERE id = ?", m.getId()));
 	}
 
-	MemberRepository memberRepository() {
+	public MemberRepository memberRepository() {
 		return memberRepository;
 	}
 

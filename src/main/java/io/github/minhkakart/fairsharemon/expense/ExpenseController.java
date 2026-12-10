@@ -1,9 +1,17 @@
 package io.github.minhkakart.fairsharemon.expense;
 
+import java.net.URI;
 import java.util.List;
 
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -13,8 +21,11 @@ public class ExpenseController {
 
 	private final ExpenseQueryService queries;
 
-	public ExpenseController(ExpenseQueryService queries) {
+	private final ExpenseService expenses;
+
+	public ExpenseController(ExpenseQueryService queries, ExpenseService expenses) {
 		this.queries = queries;
+		this.expenses = expenses;
 	}
 
 	@GetMapping
@@ -26,6 +37,44 @@ public class ExpenseController {
 	@GetMapping("/{uuid}")
 	public ExpenseResponse get(@PathVariable String uuid) {
 		return queries.get(uuid);
+	}
+
+	// The expense and all its shares in one request, saved in one transaction.
+	@PostMapping
+	@ApiResponse(responseCode = "201", description = "Created; Location points to the new expense")
+	public ResponseEntity<ExpenseResponse> create(@Valid @RequestBody CreateExpenseRequest request) {
+		ExpenseResponse created = expenses.create(request);
+		return ResponseEntity.created(URI.create("/api/v1/expenses/" + created.uuid())).body(created);
+	}
+
+	@DeleteMapping("/{uuid}")
+	@ApiResponse(responseCode = "204", description = "Deleted, with its shares")
+	public ResponseEntity<Void> delete(@PathVariable String uuid) {
+		expenses.delete(uuid);
+		return ResponseEntity.noContent().build();
+	}
+
+	@PostMapping("/{uuid}/shares")
+	@ApiResponse(responseCode = "201", description = "Created")
+	public ResponseEntity<ShareResponse> addShare(@PathVariable String uuid,
+			@Valid @RequestBody CreateShareInput request) {
+		ShareResponse created = expenses.addShare(uuid, request);
+		return ResponseEntity.created(URI.create("/api/v1/expenses/" + uuid + "/shares/" + created.uuid()))
+				.body(created);
+	}
+
+	@PutMapping("/{uuid}/shares/{shareUuid}")
+	public ShareResponse updateShare(@PathVariable String uuid, @PathVariable String shareUuid,
+			@Valid @RequestBody CreateShareInput request) {
+		return expenses.updateShare(uuid, shareUuid, request);
+	}
+
+	// The owner's share can't be removed: 400 with code 7002.
+	@DeleteMapping("/{uuid}/shares/{shareUuid}")
+	@ApiResponse(responseCode = "204", description = "Deleted")
+	public ResponseEntity<Void> deleteShare(@PathVariable String uuid, @PathVariable String shareUuid) {
+		expenses.deleteShare(uuid, shareUuid);
+		return ResponseEntity.noContent().build();
 	}
 
 }

@@ -7,3 +7,11 @@ app:
 spring:
   flyway:
     locations: classpath:db/migration, classpath:db/demo
+  # Spring keeps every distinct test context alive for reuse, and each one has its own connection
+  # pool on the one shared container. Hikari fills a pool to its maximum (10) and keeps it, and
+  # MariaDB allows 151 connections: at 16 cached contexts, a test that needs a second connection
+  # (REQUIRES_NEW) waited 30 s and failed with error 1040, "Too many connections". 4 per context
+  # is plenty for tests.
+  datasource:
+    hikari:
+      maximum-pool-size: 4

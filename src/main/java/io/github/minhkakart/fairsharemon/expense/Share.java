@@ -61,6 +61,12 @@ public class Share {
 		this.createdAt = createdAt;
 	}
 
+	void change(Member member, Money amount, String note) {
+		this.member = member;
+		this.amount = amount;
+		this.note = note;
+	}
+
 	public Long getId() {
 		return id;
 	}

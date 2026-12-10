@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import io.github.minhkakart.fairsharemon.category.Category;
@@ -99,9 +100,31 @@ public class Expense {
 	}
 
 	public Share addShare(Member member, Money amount, Instant now) {
+		return addShare(member, amount, null, now);
+	}
+
+	public Share addShare(Member member, Money amount, String note, Instant now) {
 		Share share = new Share(this, member, amount, now);
+		share.change(member, amount, note);
 		shares.add(share);
 		return share;
+	}
+
+	/** orphanRemoval: a share taken out of the list is deleted at the next flush. */
+	void removeShare(Share share) {
+		shares.remove(share);
+	}
+
+	Optional<Share> findShare(String shareUuid) {
+		return shares.stream().filter(s -> s.getUuid().equals(shareUuid)).findFirst();
+	}
+
+	boolean hasShareFor(Member member) {
+		return shares.stream().anyMatch(s -> s.getMember().getId().equals(member.getId()));
+	}
+
+	void describe(String description) {
+		this.description = description;
 	}
 
 	public void addTag(Tag tag) {

@@ -11,6 +11,7 @@ import io.github.minhkakart.fairsharemon.member.MemberRepository;
 import io.github.minhkakart.fairsharemon.money.Money;
 import io.github.minhkakart.fairsharemon.tag.TagRepository;
 import io.github.minhkakart.fairsharemon.testsupport.IntegrationTest;
+import io.github.minhkakart.fairsharemon.testsupport.Ledger;
 import io.github.minhkakart.fairsharemon.user.CurrentUser;
 import io.github.minhkakart.fairsharemon.user.User;
 import io.github.minhkakart.fairsharemon.user.UserRepository;

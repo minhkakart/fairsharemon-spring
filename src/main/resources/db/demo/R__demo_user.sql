@@ -12,3 +12,9 @@ INSERT IGNORE INTO members (uuid, user_id, name, is_owner_representative, create
 SELECT '019b0000-0000-7000-8000-000000000002', id, 'Demo', 1, UTC_TIMESTAMP(6)
 FROM users
 WHERE username = 'demo';
+
+-- Its default category: an expense created without a category gets this one.
+INSERT IGNORE INTO categories (uuid, user_id, name, color, is_default, created_at)
+SELECT '019b0000-0000-7000-8000-000000000003', id, 'General', '#7F7F7F', 1, UTC_TIMESTAMP(6)
+FROM users
+WHERE username = 'demo';
