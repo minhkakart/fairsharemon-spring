@@ -59,6 +59,19 @@ public class MemberService {
 		return member;
 	}
 
+	/**
+	 * Soft delete: the member disappears from the list and can no longer be picked as a payer or
+	 * given a share, but every expense that already names them keeps showing them (lesson 17).
+	 */
+	@Transactional
+	public void delete(String uuid) {
+		Member member = get(uuid);
+		if (member.isOwnerRepresentative()) {
+			throw new AppException(ErrorCode.OWNER_REPRESENTATIVE_NOT_DELETABLE);
+		}
+		member.markDeleted();
+	}
+
 	// The request is already validated (not blank, at most 100 characters); just drop surrounding spaces.
 	private static String clean(String name) {
 		return Objects.requireNonNullElse(name, "").strip();

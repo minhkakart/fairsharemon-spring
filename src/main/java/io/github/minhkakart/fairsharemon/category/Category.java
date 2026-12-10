@@ -60,6 +60,24 @@ public class Category {
 		this.createdAt = createdAt;
 	}
 
+	public void change(String name, String color, String icon) {
+		this.name = name;
+		this.color = color;
+		this.icon = icon;
+	}
+
+	public void makeDefault() {
+		this.defaultCategory = true;
+	}
+
+	public void unsetDefault() {
+		this.defaultCategory = false;
+	}
+
+	public void markDeleted() {
+		this.deleted = true;
+	}
+
 	public Long getId() {
 		return id;
 	}

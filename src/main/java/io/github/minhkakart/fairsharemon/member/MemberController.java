@@ -6,6 +6,7 @@ import java.util.List;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -49,6 +50,14 @@ public class MemberController {
 	@PutMapping("/{uuid}")
 	public MemberResponse rename(@PathVariable String uuid, @Valid @RequestBody UpdateMemberRequest request) {
 		return MemberResponse.from(members.rename(uuid, request.name()));
+	}
+
+	// Soft delete. The ledger owner: 400 with code 3001.
+	@DeleteMapping("/{uuid}")
+	@ApiResponse(responseCode = "204", description = "Deleted")
+	public ResponseEntity<Void> delete(@PathVariable String uuid) {
+		members.delete(uuid);
+		return ResponseEntity.noContent().build();
 	}
 
 }

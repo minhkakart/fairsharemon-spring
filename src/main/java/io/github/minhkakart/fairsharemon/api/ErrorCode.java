@@ -17,6 +17,17 @@ public enum ErrorCode {
 
 	// 3xxx: members
 	MEMBER_NOT_FOUND(3000, HttpStatus.NOT_FOUND, "Member not found."),
+	OWNER_REPRESENTATIVE_NOT_DELETABLE(3001, HttpStatus.BAD_REQUEST, "The ledger owner can't be deleted."),
+
+	// 4xxx: categories
+	CATEGORY_NOT_FOUND(4000, HttpStatus.NOT_FOUND, "Category not found."),
+	CATEGORY_NAME_DUPLICATE(4001, HttpStatus.BAD_REQUEST, "A category with this name already exists."),
+	DEFAULT_CATEGORY_NOT_DELETABLE(4002, HttpStatus.BAD_REQUEST,
+			"The default category can't be deleted. Make another category the default first."),
+
+	// 5xxx: tags
+	TAG_NOT_FOUND(5000, HttpStatus.NOT_FOUND, "Tag not found."),
+	TAG_NAME_DUPLICATE(5001, HttpStatus.BAD_REQUEST, "A tag with this name already exists."),
 
 	// 6xxx: expenses
 	EXPENSE_NOT_FOUND(6000, HttpStatus.NOT_FOUND, "Expense not found."),

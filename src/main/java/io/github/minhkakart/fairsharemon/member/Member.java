@@ -69,6 +69,11 @@ public class Member {
 		this.name = newName;
 	}
 
+	/** Soft delete: the row stays, so every expense and share that points at it keeps its history. */
+	public void markDeleted() {
+		this.deleted = true;
+	}
+
 	public Long getId() {
 		return id;
 	}

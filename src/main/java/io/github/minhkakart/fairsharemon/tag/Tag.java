@@ -44,6 +44,20 @@ public class Tag {
 		this.createdAt = createdAt;
 	}
 
+	public void rename(String name) {
+		this.name = name;
+	}
+
+	public void markDeleted() {
+		this.deleted = true;
+	}
+
+	/** A deleted tag created again by name comes back, with its uuid and its old expenses. */
+	public void reactivate(String name) {
+		this.name = name;
+		this.deleted = false;
+	}
+
 	public Long getId() {
 		return id;
 	}
