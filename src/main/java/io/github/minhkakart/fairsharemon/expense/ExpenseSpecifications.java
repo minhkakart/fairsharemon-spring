@@ -39,6 +39,12 @@ final class ExpenseSpecifications {
 		if (filter.settled() != null) {
 			conditions.add((root, query, cb) -> cb.equal(root.get("settled"), filter.settled()));
 		}
+		if (isSet(filter.eventUuid())) {
+			conditions.add((root, query, cb) -> cb.equal(root.get("event").get("uuid"), filter.eventUuid()));
+		}
+		if (Boolean.TRUE.equals(filter.looseOnly())) {
+			conditions.add((root, query, cb) -> cb.isNull(root.get("event")));
+		}
 		return Specification.allOf(conditions);
 	}
 

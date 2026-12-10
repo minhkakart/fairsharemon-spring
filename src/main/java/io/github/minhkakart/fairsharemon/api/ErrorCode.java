@@ -14,6 +14,7 @@ public enum ErrorCode {
 	UNAUTHORIZED(1002, HttpStatus.UNAUTHORIZED, "You need to sign in."),
 	NOT_FOUND(1003, HttpStatus.NOT_FOUND, "Not found."),
 	FORBIDDEN(1004, HttpStatus.FORBIDDEN, "You are not allowed to do this."),
+	CONFLICT(1005, HttpStatus.CONFLICT, "Someone else changed this at the same moment. Reload and try again."),
 
 	// 3xxx: members
 	MEMBER_NOT_FOUND(3000, HttpStatus.NOT_FOUND, "Member not found."),
@@ -40,7 +41,14 @@ public enum ErrorCode {
 	SHARE_MEMBER_INVALID(7001, HttpStatus.BAD_REQUEST, "The member is not an active member of this ledger."),
 	OWNER_REPRESENTATIVE_SHARE_NOT_DELETABLE(7002, HttpStatus.BAD_REQUEST,
 			"The ledger owner's share is part of every expense and can't be removed."),
-	DUPLICATE_SHARE_MEMBER(7003, HttpStatus.BAD_REQUEST, "This member already has a share in this expense.");
+	DUPLICATE_SHARE_MEMBER(7003, HttpStatus.BAD_REQUEST, "This member already has a share in this expense."),
+
+	// 9xxx: events
+	EVENT_NOT_FOUND(9000, HttpStatus.NOT_FOUND, "Event not found."),
+	EVENT_CLOSED(9001, HttpStatus.BAD_REQUEST, "The event is closed: its expenses can no longer change."),
+	EXPENSE_TIME_OUT_OF_EVENT_RANGE(9002, HttpStatus.BAD_REQUEST, "The expense time is outside the event's dates."),
+	EVENT_RANGE_EXCLUDES_ASSIGNED_EXPENSES(9003, HttpStatus.BAD_REQUEST,
+			"The new dates would leave some of the event's expenses outside it.");
 
 	private final int code;
 

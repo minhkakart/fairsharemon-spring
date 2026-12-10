@@ -5,8 +5,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.hibernate.exception.SnapshotIsolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -32,11 +35,37 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 		return ResponseEntity.status(ex.code().status()).body(ApiResult.failure(ex.code()));
 	}
 
+	// Two transactions changed the same row (an @Version mismatch), or a row lock wasn't free in
+	// time. Either way the request did nothing, and trying again may work: 409.
+	@ExceptionHandler({ OptimisticLockingFailureException.class, PessimisticLockingFailureException.class })
+	ResponseEntity<Object> conflict(Exception ex) {
+		log.info("Conflict: {}", ex.getMessage());
+		return ResponseEntity.status(ErrorCode.CONFLICT.status()).body(ApiResult.failure(ErrorCode.CONFLICT));
+	}
+
 	@ExceptionHandler(Exception.class)
 	ResponseEntity<Object> unexpected(Exception ex) {
+		if (changedSinceRead(ex)) {
+			log.info("Conflict: {}", ex.getMessage());
+			return ResponseEntity.status(ErrorCode.CONFLICT.status()).body(ApiResult.failure(ErrorCode.CONFLICT));
+		}
 		log.error("Unhandled exception", ex);
 		return ResponseEntity.status(ErrorCode.INTERNAL_ERROR.status())
 				.body(ApiResult.failure(ErrorCode.INTERNAL_ERROR));
+	}
+
+	/**
+	 * MariaDB's error 1020, "Record has changed since last read": with innodb_snapshot_isolation
+	 * (on in 11.7), a locking read or an UPDATE of a row that another transaction changed after this
+	 * one's first read is refused. Spring has no specific exception for it, so it arrives wrapped.
+	 */
+	private static boolean changedSinceRead(Throwable ex) {
+		for (Throwable cause = ex; cause != null; cause = cause.getCause()) {
+			if (cause instanceof SnapshotIsolationException) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	@Override

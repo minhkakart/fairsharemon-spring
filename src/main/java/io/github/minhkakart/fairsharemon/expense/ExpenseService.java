@@ -9,6 +9,9 @@ import io.github.minhkakart.fairsharemon.api.AppException;
 import io.github.minhkakart.fairsharemon.api.ErrorCode;
 import io.github.minhkakart.fairsharemon.category.Category;
 import io.github.minhkakart.fairsharemon.category.CategoryRepository;
+import io.github.minhkakart.fairsharemon.event.Event;
+import io.github.minhkakart.fairsharemon.event.EventLocks;
+import io.github.minhkakart.fairsharemon.event.EventRepository;
 import io.github.minhkakart.fairsharemon.member.Member;
 import io.github.minhkakart.fairsharemon.member.MemberRepository;
 import io.github.minhkakart.fairsharemon.money.Money;
@@ -39,8 +42,14 @@ public class ExpenseService {
 
 	private final Clock clock;
 
+	private final EventRepository events;
+
+	private final EventLocks locks;
+
 	public ExpenseService(ExpenseRepository expenses, MemberRepository members, CategoryRepository categories,
-			TagRepository tags, CurrentUser currentUser, Clock clock) {
+			TagRepository tags, CurrentUser currentUser, Clock clock, EventRepository events, EventLocks locks) {
+		this.events = events;
+		this.locks = locks;
 		this.expenses = expenses;
 		this.members = members;
 		this.categories = categories;
@@ -86,16 +95,47 @@ public class ExpenseService {
 		if (!expense.hasShareFor(owner)) {
 			expense.addShare(owner, Money.ZERO, now);
 		}
+		if (!isBlank(request.eventUuid())) {
+			Event event = events.findByUuidAndUserId(request.eventUuid(), userId)
+					.orElseThrow(() -> new AppException(ErrorCode.EVENT_NOT_FOUND));
+			locks.requireOpen(event);
+			if (!event.covers(expense.getExpenseTime())) {
+				throw new AppException(ErrorCode.EXPENSE_TIME_OUT_OF_EVENT_RANGE);
+			}
+			expense.assignTo(event);
+		}
 
 		return ExpenseResponse.from(expenses.save(expense));
 	}
 
 	public void delete(String expenseUuid) {
-		expenses.delete(find(expenseUuid));
+		expenses.delete(writable(expenseUuid));
+	}
+
+	/** Put the expense in an event, or move it to another one. Both must be open. */
+	public ExpenseResponse assignEvent(String expenseUuid, String eventUuid) {
+		Expense expense = writable(expenseUuid);
+		Event target = events.findByUuidAndUserId(eventUuid, expense.getUserId())
+				.orElseThrow(() -> new AppException(ErrorCode.EVENT_NOT_FOUND));
+		locks.requireOpen(target);
+		if (!target.covers(expense.getExpenseTime())) {
+			throw new AppException(ErrorCode.EXPENSE_TIME_OUT_OF_EVENT_RANGE);
+		}
+		expense.assignTo(target);
+		return ExpenseResponse.from(expense);
+	}
+
+	public void removeEvent(String expenseUuid) {
+		writable(expenseUuid).assignTo(null);
+	}
+
+	/** The one write a closed event allows: no lock, no check. */
+	public void setSettled(String expenseUuid, boolean settled) {
+		find(expenseUuid).markSettled(settled, clock.instant());
 	}
 
 	public ShareResponse addShare(String expenseUuid, CreateShareInput input) {
-		Expense expense = find(expenseUuid);
+		Expense expense = writable(expenseUuid);
 		Member member = activeMember(input.memberUuid(), expense.getUserId());
 		if (expense.hasShareFor(member)) {
 			throw new AppException(ErrorCode.DUPLICATE_SHARE_MEMBER);
@@ -108,7 +148,7 @@ public class ExpenseService {
 	}
 
 	public ShareResponse updateShare(String expenseUuid, String shareUuid, CreateShareInput input) {
-		Expense expense = find(expenseUuid);
+		Expense expense = writable(expenseUuid);
 		Share share = findShare(expense, shareUuid);
 		Member member = activeMember(input.memberUuid(), expense.getUserId());
 		boolean memberChanges = !member.getId().equals(share.getMember().getId());
@@ -123,12 +163,19 @@ public class ExpenseService {
 	}
 
 	public void deleteShare(String expenseUuid, String shareUuid) {
-		Expense expense = find(expenseUuid);
+		Expense expense = writable(expenseUuid);
 		Share share = findShare(expense, shareUuid);
 		if (share.getMember().isOwnerRepresentative()) {
 			throw new AppException(ErrorCode.OWNER_REPRESENTATIVE_SHARE_NOT_DELETABLE);
 		}
 		expense.removeShare(share);
+	}
+
+	/** The expense, after its event (if any) is locked and found open. */
+	private Expense writable(String expenseUuid) {
+		Expense expense = find(expenseUuid);
+		locks.requireOpen(expense.getEvent());
+		return expense;
 	}
 
 	private Expense find(String expenseUuid) {

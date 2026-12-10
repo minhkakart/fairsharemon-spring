@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import io.github.minhkakart.fairsharemon.category.Category;
+import io.github.minhkakart.fairsharemon.event.Event;
 import io.github.minhkakart.fairsharemon.member.Member;
 import io.github.minhkakart.fairsharemon.money.Money;
 import io.github.minhkakart.fairsharemon.tag.Tag;
@@ -69,6 +70,11 @@ public class Expense {
 	@JoinColumn(name = "category_id")
 	private Category category;
 
+	/** Null for a loose expense. */
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "event_id")
+	private Event event;
+
 	@Column(name = "is_settled", nullable = false)
 	private boolean settled;
 
@@ -123,6 +129,16 @@ public class Expense {
 		return shares.stream().anyMatch(s -> s.getMember().getId().equals(member.getId()));
 	}
 
+	void assignTo(Event event) {
+		this.event = event;
+	}
+
+	/** The settled flag is the one thing that can change in a closed event. */
+	void markSettled(boolean settled, Instant now) {
+		this.settled = settled;
+		this.settledAt = settled ? now : null;
+	}
+
 	void describe(String description) {
 		this.description = description;
 	}
@@ -166,6 +182,10 @@ public class Expense {
 
 	public Category getCategory() {
 		return category;
+	}
+
+	public Event getEvent() {
+		return event;
 	}
 
 	public boolean isSettled() {

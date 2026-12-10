@@ -60,7 +60,7 @@ class PageCostTest {
 		statistics.clear();
 
 		PagedResult<ExpenseSummaryResponse> page = queries.page(
-				new ExpenseFilter(null, null, null, ledger.tags.get(0).getUuid(), null), new PageQuery(2, 5, null));
+				new ExpenseFilter(null, null, null, ledger.tags.get(0).getUuid(), null, null, null), new PageQuery(2, 5, null));
 
 		assertThat(page.items()).hasSize(5);
 		assertThat(page.totalCount()).isEqualTo(20); // tag 0 is on 2 expenses out of every 3

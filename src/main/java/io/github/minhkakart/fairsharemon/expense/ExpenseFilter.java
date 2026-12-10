@@ -15,8 +15,10 @@ public record ExpenseFilter(
 		@DateTimeFormat(iso = ISO.DATE_TIME) OffsetDateTime to,
 		String categoryUuid,
 		String tagUuid,
-		Boolean settled) {
+		Boolean settled,
+		String eventUuid,
+		Boolean looseOnly) {
 
-	public static final ExpenseFilter NONE = new ExpenseFilter(null, null, null, null, null);
+	public static final ExpenseFilter NONE = new ExpenseFilter(null, null, null, null, null, null, null);
 
 }

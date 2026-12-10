@@ -63,6 +63,27 @@ public class ExpenseController {
 		return ResponseEntity.noContent().build();
 	}
 
+	// Into an event, or to another one. A closed event on either side: 9001. Outside its dates: 9002.
+	@PutMapping("/{uuid}/event")
+	public ExpenseResponse assignEvent(@PathVariable String uuid, @Valid @RequestBody AssignEventRequest request) {
+		return expenses.assignEvent(uuid, request.eventUuid());
+	}
+
+	@DeleteMapping("/{uuid}/event")
+	@ApiResponse(responseCode = "204", description = "The expense is no longer in an event")
+	public ResponseEntity<Void> removeEvent(@PathVariable String uuid) {
+		expenses.removeEvent(uuid);
+		return ResponseEntity.noContent().build();
+	}
+
+	// Allowed in a closed event too.
+	@PutMapping("/{uuid}/settled")
+	@ApiResponse(responseCode = "204", description = "Updated")
+	public ResponseEntity<Void> setSettled(@PathVariable String uuid, @Valid @RequestBody SetSettledRequest request) {
+		expenses.setSettled(uuid, request.isSettled());
+		return ResponseEntity.noContent().build();
+	}
+
 	@PostMapping("/{uuid}/shares")
 	@ApiResponse(responseCode = "201", description = "Created")
 	public ResponseEntity<ShareResponse> addShare(@PathVariable String uuid,

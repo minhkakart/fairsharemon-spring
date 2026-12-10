@@ -34,7 +34,8 @@ public record ExpenseResponse(
 				expense.getShares().stream().map(ShareResponse::from).toList(),
 				expense.getTags().stream().map(TagResponse::from)
 						.sorted(Comparator.comparing(TagResponse::name, String.CASE_INSENSITIVE_ORDER)).toList(),
-				null, null, null, expense.getCreatedAt());
+				ExpenseSummaryResponse.eventUuid(expense), ExpenseSummaryResponse.eventName(expense),
+				ExpenseSummaryResponse.eventIsClosed(expense), expense.getCreatedAt());
 	}
 
 }

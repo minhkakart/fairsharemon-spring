@@ -9,8 +9,7 @@ import io.github.minhkakart.fairsharemon.money.Money;
 import io.github.minhkakart.fairsharemon.tag.Tag;
 
 /**
- * One row of the expense list. The event fields are part of the contract and stay null until
- * events arrive (lesson 18).
+ * One row of the expense list. The event fields are null for an expense outside any event.
  */
 public record ExpenseSummaryResponse(
 		String uuid,
@@ -33,7 +32,20 @@ public record ExpenseSummaryResponse(
 				expense.total(), CategoryResponse.from(expense.getCategory()), MemberResponse.from(expense.getPayer()),
 				expense.isSettled(), expense.getSettledAt(),
 				expense.getTags().stream().map(Tag::getName).sorted(String.CASE_INSENSITIVE_ORDER).toList(),
-				expense.getShares().size(), null, null, null, expense.getCreatedAt());
+				expense.getShares().size(), eventUuid(expense), eventName(expense), eventIsClosed(expense),
+				expense.getCreatedAt());
+	}
+
+	static String eventUuid(Expense expense) {
+		return expense.getEvent() == null ? null : expense.getEvent().getUuid();
+	}
+
+	static String eventName(Expense expense) {
+		return expense.getEvent() == null ? null : expense.getEvent().getName();
+	}
+
+	static Boolean eventIsClosed(Expense expense) {
+		return expense.getEvent() == null ? null : expense.getEvent().isClosed();
 	}
 
 }
