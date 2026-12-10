@@ -4,6 +4,10 @@ app:
   bank-callbacks:
     api-key: dev-only-key
 
+spring:
+  flyway:
+    locations: classpath:db/migration, classpath:db/demo
+
 logging:
   level:
     io.github.minhkakart: DEBUG

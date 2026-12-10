@@ -1,8 +1,8 @@
--- Run by Spring Boot on every start (spring.sql.init.mode=always), before Hibernate checks the
--- entities against it (spring.jpa.hibernate.ddl-auto=validate). So every statement has to be safe
--- to run twice. Flyway replaces this file in lesson 12.
+-- The two tables from lesson 11, unchanged. Flyway runs each versioned script once, in version
+-- order, and records it in flyway_schema_history. Never edit a script after it has run anywhere:
+-- add a new one.
 
-CREATE TABLE IF NOT EXISTS users (
+CREATE TABLE users (
     id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     uuid          VARCHAR(64)     NOT NULL,
     username      VARCHAR(32)     NOT NULL,
@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS users (
     UNIQUE KEY ux_users_username (username)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS members (
+CREATE TABLE members (
     id                      BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     uuid                    VARCHAR(64)     NOT NULL,
     user_id                 BIGINT UNSIGNED NOT NULL,

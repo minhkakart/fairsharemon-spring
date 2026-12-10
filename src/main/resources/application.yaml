@@ -6,15 +6,14 @@ spring:
   # SPRING_DATASOURCE_USERNAME and SPRING_DATASOURCE_PASSWORD.
   datasource:
     url: jdbc:mariadb://localhost:3306/fairsharemon_spring
-  sql:
-    init:
-      # schema.sql and data.sql run on every start, also against a real database. Lesson 12
-      # replaces them with Flyway.
-      mode: always
+  flyway:
+    # Flyway runs the scripts in db/migration at startup, before Hibernate starts. A script that
+    # fails stops the application. dev and test add db/demo (the demo user).
+    locations: classpath:db/migration
   jpa:
     hibernate:
-      # Hibernate never changes the schema. It only checks, at startup, that every entity matches
-      # a table and every field a column, and refuses to start if not.
+      # Hibernate never changes the schema: Flyway does. Hibernate only checks, at startup, that
+      # every entity matches a table and every field a column, and refuses to start if not.
       ddl-auto: validate
     properties:
       hibernate:
