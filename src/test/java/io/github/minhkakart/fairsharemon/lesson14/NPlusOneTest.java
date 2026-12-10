@@ -1,6 +1,7 @@
 package io.github.minhkakart.fairsharemon.lesson14;
 
 import io.github.minhkakart.fairsharemon.category.CategoryRepository;
+import io.github.minhkakart.fairsharemon.expense.ExpenseFilter;
 import io.github.minhkakart.fairsharemon.expense.ExpenseQueryService;
 import io.github.minhkakart.fairsharemon.expense.ExpenseRepository;
 import io.github.minhkakart.fairsharemon.expense.ExpenseSummaryResponse;
@@ -106,7 +107,7 @@ class NPlusOneTest {
 		@Test
 		void fiveExpenses() {
 			seed(5);
-			assertThat(statementsFor(queries::list)).isEqualTo(3);
+			assertThat(statementsFor(() -> queries.list(ExpenseFilter.NONE))).isEqualTo(3);
 		}
 
 		@Test
@@ -114,7 +115,7 @@ class NPlusOneTest {
 			seed(20);
 			// The same 3 for any number up to the batch size: the expenses joined with payer and
 			// category, then shares for all of them, then tags for all of them.
-			assertThat(statementsFor(queries::list)).isEqualTo(3);
+			assertThat(statementsFor(() -> queries.list(ExpenseFilter.NONE))).isEqualTo(3);
 		}
 
 	}

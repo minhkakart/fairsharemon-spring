@@ -3,6 +3,7 @@ package io.github.minhkakart.fairsharemon.expense;
 import java.net.URI;
 import java.util.List;
 
+import io.github.minhkakart.fairsharemon.api.PagedResult;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -28,9 +29,17 @@ public class ExpenseController {
 		this.expenses = expenses;
 	}
 
+	// The whole filtered list, newest first: what the web client reads.
 	@GetMapping
-	public List<ExpenseSummaryResponse> list() {
-		return queries.list();
+	public List<ExpenseSummaryResponse> list(ExpenseFilter filter) {
+		return queries.list(filter);
+	}
+
+	// The same filters, one page at a time. A sort outside the whitelist, a page below 1 or a
+	// pageSize above 50: 400 with code 1001, before any query runs.
+	@GetMapping("/paged")
+	public PagedResult<ExpenseSummaryResponse> page(ExpenseFilter filter, @Valid PageQuery query) {
+		return queries.page(filter, query);
 	}
 
 	// An unknown uuid, or another user's expense: 404 with code 6000.
