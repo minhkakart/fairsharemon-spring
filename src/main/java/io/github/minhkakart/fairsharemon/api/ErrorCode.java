@@ -16,7 +16,10 @@ public enum ErrorCode {
 	FORBIDDEN(1004, HttpStatus.FORBIDDEN, "You are not allowed to do this."),
 
 	// 3xxx: members
-	MEMBER_NOT_FOUND(3000, HttpStatus.NOT_FOUND, "Member not found.");
+	MEMBER_NOT_FOUND(3000, HttpStatus.NOT_FOUND, "Member not found."),
+
+	// 6xxx: expenses
+	EXPENSE_NOT_FOUND(6000, HttpStatus.NOT_FOUND, "Expense not found.");
 
 	private final int code;
 

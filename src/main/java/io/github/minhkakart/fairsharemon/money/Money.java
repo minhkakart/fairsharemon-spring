@@ -6,6 +6,8 @@ import java.util.Objects;
 
 public record Money(BigDecimal amount) {
 
+    public static final Money ZERO = new Money(BigDecimal.ZERO);
+
     public Money {
         Objects.requireNonNull(amount, "amount");
         if (amount.signum() < 0) {
@@ -25,5 +27,9 @@ public record Money(BigDecimal amount) {
 
     public static Money of(long dong) {
         return new Money(BigDecimal.valueOf(dong));
+    }
+
+    public Money plus(Money other) {
+        return new Money(amount.add(other.amount));
     }
 }

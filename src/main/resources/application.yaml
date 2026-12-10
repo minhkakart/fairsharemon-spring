@@ -15,11 +15,18 @@ spring:
       # Hibernate never changes the schema: Flyway does. Hibernate only checks, at startup, that
       # every entity matches a table and every field a column, and refuses to start if not.
       ddl-auto: validate
+    # Off: the persistence context ends with the service's transaction, not with the HTTP response.
+    # Lazy data has to be loaded inside the service; touching it later throws instead of quietly
+    # running more SQL while the response is written.
+    open-in-view: false
     properties:
       hibernate:
         # Instant values are written and read as UTC, whatever the JVM or server time zone is.
         jdbc:
           time_zone: UTC
+        # When one lazy collection or proxy is touched, load it for up to 50 parents in one
+        # SELECT ... WHERE id IN (...), instead of one SELECT per parent.
+        default_batch_fetch_size: 50
 
 springdoc:
   default-produces-media-type: application/json
